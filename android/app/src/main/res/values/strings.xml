@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FlexUp</string>
+    <string name="title_activity_main">FlexUp</string>
+    <string name="package_name">com.flexup.app</string>
+    <string name="custom_url_scheme">com.flexup.app</string>
+</resources>

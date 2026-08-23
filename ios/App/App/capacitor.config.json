@@ -1,0 +1,19 @@
+{
+	"appId": "com.flexup.app",
+	"appName": "FlexUp",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"backgroundColor": "#0a0f1c"
+	},
+	"ios": {
+		"backgroundColor": "#0a0f1c"
+	},
+	"packageClassList": [
+		"CAPCameraPlugin",
+		"PreferencesPlugin",
+		"PedometerPlugin"
+	]
+}
