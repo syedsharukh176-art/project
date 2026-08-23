@@ -5,7 +5,7 @@ import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToastStore } from '@/stores/toast';
 import { useAuthStore } from '@/stores/auth';
-import { supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { validateEmail, validatePassword } from '@/lib/validation';
 
 interface LoginProps {
@@ -33,6 +33,11 @@ export function Login({ onBack, onSignUp, onForgotPassword }: LoginProps) {
     if (passErr) newErrors.password = passErr;
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
+
+    if (!isSupabaseConfigured) {
+      showToast('error', 'Authentication is not configured for this deployment');
+      return;
+    }
 
     setSubmitting(true);
     try {
