@@ -8,5 +8,3 @@ project(':capacitor-camera').projectDir = new File('../node_modules/@capacitor/c
 include ':capacitor-preferences'
 project(':capacitor-preferences').projectDir = new File('../node_modules/@capacitor/preferences/android')
 
-include ':capacitor-pedometer'
-project(':capacitor-pedometer').projectDir = new File('../node_modules/capacitor-pedometer/android')

@@ -1,6 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Capacitor } from '@capacitor/core';
-import { Pedometer } from 'capacitor-pedometer';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
@@ -21,7 +19,6 @@ import { ProgressScreen } from '@/screens/ProgressScreen';
 import { CoachScreen } from '@/screens/CoachScreen';
 import { PremiumScreen } from '@/screens/PremiumScreen';
 import { ProfileScreen } from '@/screens/ProfileScreen';
-import { todayISO } from '@/lib/utils';
 
 type AuthView = 'welcome' | 'signup' | 'login' | 'forgot' | 'reset';
 
@@ -36,69 +33,6 @@ function App() {
   useEffect(() => {
     init();
   }, [init]);
-
-  useEffect(() => {
-    if (!user || !Capacitor.isNativePlatform()) return;
-
-    let cancelled = false;
-    let pollId: number | undefined;
-    let started = false;
-
-    const syncDeviceSteps = async () => {
-      try {
-        const { available } = await Pedometer.isAvailable();
-        if (!available || cancelled) return;
-
-        const permission = await Pedometer.checkPermissions();
-        if (permission !== 'granted') await Pedometer.requestPermissions();
-
-        if (!started) {
-          await Pedometer.start();
-          started = true;
-        }
-        const result = await Pedometer.getStepCount() as {
-          steps: number;
-          rawSteps?: number;
-        };
-        if (cancelled || !Number.isFinite(result.steps)) return;
-
-        const today = todayISO();
-        const rawSteps = result.rawSteps;
-        const baselineKey = `flexup-step-baseline:${user.id}:${today}`;
-        const storedBaseline = localStorage.getItem(baselineKey);
-        const baseline =
-          Capacitor.getPlatform() === 'android' && rawSteps !== undefined
-            ? storedBaseline === null ? rawSteps : Number(storedBaseline)
-            : 0;
-
-        if (storedBaseline === null && rawSteps !== undefined) {
-          localStorage.setItem(baselineKey, String(rawSteps));
-        }
-
-        const steps = Math.max(0, Math.round(
-          Capacitor.getPlatform() === 'android' && rawSteps !== undefined
-            ? rawSteps - baseline
-            : result.steps
-        ));
-        const { error } = await supabase.from('step_records').upsert(
-          { user_id: user.id, recorded_at: today, steps, source: 'auto' },
-          { onConflict: 'user_id,recorded_at' }
-        );
-        if (error) throw error;
-      } catch {
-        // Manual logging remains available when sensor access fails.
-      }
-    };
-
-    void syncDeviceSteps();
-    pollId = window.setInterval(() => void syncDeviceSteps(), 10000);
-
-    return () => {
-      cancelled = true;
-      if (pollId !== undefined) window.clearInterval(pollId);
-      void Pedometer.stop();
-    };
-  }, [user]);
 
   // Show loading spinner while session is being restored
   if (loading) {

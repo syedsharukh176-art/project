@@ -7,8 +7,4 @@
 		"pkg": "@capacitor/preferences",
 		"classpath": "com.capacitorjs.plugins.preferences.PreferencesPlugin"
 	},
-	{
-		"pkg": "capacitor-pedometer",
-		"classpath": "eu.greenstem.aktivan.pedometer.PedometerPlugin"
-	}
 ]
